@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UUIDForge — Universal ID Generator for MCP</title>
+  <meta name="description" content="Generate, validate, analyze, and compare every major ID format — UUID v4/v7, ULID, NanoID, Snowflake, Short UUID, ObjectId, CUID — all from your AI assistant via MCP.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --surface: #12121a;
+      --border: #1e1e2a;
+      --text: #e8e8f0;
+      --muted: #7a7a8a;
+      --amber: #f59e0b;
+      --orange: #f97316;
+      --red: #ef4444;
+      --amber-glow: rgba(245, 158, 11, 0.15);
+      --orange-glow: rgba(249, 115, 22, 0.12);
+      --card: #16161f;
+      --card-hover: #1c1c28;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    ::selection { background: var(--amber); color: #000; }
+
+    /* Header */
+    header {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      z-index: 100;
+      background: rgba(10, 10, 15, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    nav {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .logo {
+      font-size: 1.4rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--amber), var(--orange), var(--red));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: -0.02em;
+    }
+    .logo span { font-weight: 400; opacity: 0.6; }
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: color 0.2s;
+      margin-left: 2rem;
+    }
+    nav a:hover { color: var(--text); }
+    .btn-nav {
+      background: linear-gradient(135deg, var(--amber), var(--orange));
+      color: #000 !important;
+      padding: 0.5rem 1.25rem;
+      border-radius: 8px;
+      font-weight: 600;
+      margin-left: 2rem;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .btn-nav:hover { transform: translateY(-1px); box-shadow: 0 4px 20px var(--amber-glow); }
+
+    /* Hero */
+    .hero {
+      padding: 10rem 2rem 6rem;
+      max-width: 1000px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.2);
+      color: var(--amber);
+      padding: 0.35rem 1rem;
+      border-radius: 100px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 1.5rem;
+    }
+    .hero h1 {
+      font-size: 4rem;
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      margin-bottom: 1.5rem;
+      background: linear-gradient(135deg, #fff 20%, var(--amber), var(--orange));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero p {
+      font-size: 1.2rem;
+      color: var(--muted);
+      max-width: 680px;
+      margin: 0 auto 2.5rem;
+    }
+    .hero-actions {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .btn-primary {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--amber), var(--orange));
+      color: #000;
+      font-weight: 700;
+      padding: 0.9rem 2rem;
+      border-radius: 10px;
+      text-decoration: none;
+      font-size: 1rem;
+      transition: transform 0.2s, box-shadow 0.2s;
+      border: none;
+      cursor: pointer;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px var(--amber-glow); }
+    .btn-secondary {
+      display: inline-block;
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      padding: 0.9rem 2rem;
+      border-radius: 10px;
+      text-decoration: none;
+      font-size: 1rem;
+      border: 1px solid var(--border);
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .btn-secondary:hover { border-color: var(--muted); background: var(--card); }
+
+    /* Features: Tool Grid */
+    .section {
+      padding: 5rem 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .section-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--amber);
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+    .section h2 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 3rem;
+      letter-spacing: -0.02em;
+    }
+    .tool-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+    .tool-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.75rem;
+      transition: border-color 0.2s, background 0.2s, transform 0.2s;
+    }
+    .tool-card:hover {
+      border-color: var(--orange);
+      background: var(--card-hover);
+      transform: translateY(-2px);
+    }
+    .tool-card .icon {
+      font-size: 1.8rem;
+      margin-bottom: 0.75rem;
+    }
+    .tool-card h3 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--orange);
+    }
+    .tool-card p {
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* ID types showcase */
+    .types-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+    }
+    .type-chip {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem;
+      text-align: center;
+      transition: border-color 0.2s;
+    }
+    .type-chip:hover { border-color: var(--amber); }
+    .type-chip .name {
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--amber);
+      margin-bottom: 0.25rem;
+    }
+    .type-chip .bits {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+    }
+    .type-chip .sortable {
+      font-size: 0.75rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      display: inline-block;
+    }
+    .sortable.yes { background: rgba(34, 197, 94, 0.15); color: #22c55e; }
+    .sortable.no { background: rgba(239, 68, 68, 0.1); color: var(--red); }
+
+    /* Pricing */
+    .pricing-card {
+      max-width: 400px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2.5rem;
+      text-align: center;
+      position: relative;
+      transition: border-color 0.2s;
+    }
+    .pricing-card:hover { border-color: var(--orange); }
+    .pricing-card.popular {
+      border-color: var(--amber);
+      box-shadow: 0 0 40px var(--amber-glow);
+    }
+    .popular-badge {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, var(--amber), var(--orange));
+      color: #000;
+      padding: 0.25rem 1.5rem;
+      border-radius: 100px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .pricing-card .price {
+      font-size: 3.5rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--amber), var(--orange));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .pricing-card .interval {
+      color: var(--muted);
+      font-size: 1rem;
+    }
+    .pricing-card ul {
+      list-style: none;
+      margin: 2rem 0;
+      text-align: left;
+    }
+    .pricing-card ul li {
+      padding: 0.5rem 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .pricing-card ul li::before {
+      content: "✓ ";
+      color: var(--amber);
+      font-weight: 700;
+    }
+
+    /* Code example */
+    .code-block {
+      background: #0d0d15;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.5rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      line-height: 1.6;
+      overflow-x: auto;
+      margin: 1.5rem 0;
+      color: #c0c0d0;
+    }
+    .code-block .comment { color: #6a6a7a; }
+    .code-block .key { color: var(--amber); }
+    .code-block .string { color: #34d399; }
+    .code-block .number { color: #60a5fa; }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 3rem 2rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    footer a { color: var(--amber); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 768px) {
+      .hero h1 { font-size: 2.5rem; }
+      .hero { padding: 7rem 1.5rem 4rem; }
+      .section { padding: 3rem 1.5rem; }
+      .section h2 { font-size: 1.8rem; }
+      nav { padding: 0.75rem 1rem; }
+      nav a { font-size: 0.8rem; margin-left: 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav>
+      <div class="logo">UUIDForge <span>🔨</span></div>
+      <div>
+        <a href="#tools">Tools</a>
+        <a href="#types">Formats</a>
+        <a href="#pricing">Pricing</a>
+        <a href="https://github.com/Rumblingb/uuidforge" target="_blank">GitHub</a>
+        <a href="#pricing" class="btn-nav">⬆ Upgrade</a>
+      </div>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="hero-badge">🐍 MCP Server — Python stdlib</div>
+    <h1>Forge Any ID.<br>Instantly.</h1>
+    <p>
+      UUID v1/v4/v7, ULID, NanoID, Snowflake, Short UUID, ObjectId, CUID —
+      generate, validate, analyze, and compare every major ID format
+      directly from your AI assistant via MCP.
+    </p>
+    <div class="hero-actions">
+      <a href="https://github.com/Rumblingb/uuidforge" class="btn-primary" target="_blank">View on GitHub →</a>
+      <a href="#pricing" class="btn-secondary">Pricing</a>
+    </div>
+  </section>
+
+  <section id="tools" class="section">
+    <div class="section-label">MCP Tools</div>
+    <h2>Everything you need for IDs</h2>
+    <div class="tool-grid">
+      <div class="tool-card">
+        <div class="icon">⚙️</div>
+        <h3>uuid_generate</h3>
+        <p>Generate UUIDs (v4, v7), ULIDs, NanoIDs, Snowflakes, Short UUIDs, ObjectIds, and CUIDs in bulk.</p>
+      </div>
+      <div class="tool-card">
+        <div class="icon">✅</div>
+        <h3>uuid_validate</h3>
+        <p>Auto-detect and validate any ID format — returns type, validity, and length.</p>
+      </div>
+      <div class="tool-card">
+        <div class="icon">🔍</div>
+        <h3>uuid_analyze</h3>
+        <p>Parse an ID to extract version, embedded timestamp, worker ID, and sequence number.</p>
+      </div>
+      <div class="tool-card">
+        <div class="icon">📊</div>
+        <h3>id_bulk_generate</h3>
+        <p>Generate one of each requested ID type side-by-side for easy comparison.</p>
+      </div>
+      <div class="tool-card">
+        <div class="icon">📖</div>
+        <h3>id_info</h3>
+        <p>Full reference — formats, lengths, sortability, collision guarantees, and use cases.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-label">Example</div>
+    <h2>Generate in one call</h2>
+    <div class="code-block">
+      <span class="comment">// Generate a time-sortable UUID v7</span><br>
+      {<br>
+      &nbsp;&nbsp;<span class="key">"name"</span>: <span class="string">"uuid_generate"</span>,<br>
+      &nbsp;&nbsp;<span class="key">"arguments"</span>: {<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="key">"type"</span>: <span class="string">"uuidv7"</span><br>
+      &nbsp;&nbsp;}<br>
+      }<br>
+      <br>
+      <span class="comment">// → {"type": "uuidv7", "ids": ["018f3a6e-4b7c-7a00-8000-123456789abc"]}</span>
+    </div>
+    <div class="code-block">
+      <span class="comment">// Validate any ID</span><br>
+      { <span class="key">"name"</span>: <span class="string">"uuid_validate"</span>, <span class="key">"arguments"</span>: { <span class="key">"value"</span>: <span class="string">"01ARZ3NDEKTSV4RRFFQ69G5FAV"</span> } }<br>
+      <span class="comment">// → {"valid": true, "type": "ulid"}</span>
+    </div>
+  </section>
+
+  <section id="types" class="section">
+    <div class="section-label">Supported Formats</div>
+    <h2>8 ID types, one forge</h2>
+    <div class="types-grid">
+      <div class="type-chip">
+        <div class="name">UUID v4</div>
+        <div class="bits">128-bit · Random</div>
+        <span class="sortable no">Not sortable</span>
+      </div>
+      <div class="type-chip">
+        <div class="name">UUID v7</div>
+        <div class="bits">128-bit · Time+Random</div>
+        <span class="sortable yes">Sortable ✅</span>
+      </div>
+      <div class="type-chip">
+        <div class="name">ULID</div>
+        <div class="bits">128-bit · Crockford B32</div>
+        <span class="sortable yes">Sortable ✅</span>
+      </div>
+      <div class="type-chip">
+        <div class="name">NanoID</div>
+        <div class="bits">~128-bit · URL-safe</div>
+        <span class="sortable no">Not sortable</span>
+      </div>
+      <div class="type-chip">
+        <div class="name">Snowflake</div>
+        <div class="bits">63-bit · Distributed</div>
+        <span class="sortable yes">Sortable ✅</span>
+      </div>
+      <div class="type-chip">
+        <div class="name">Short UUID</div>
+        <div class="bits">Variable · Base64</div>
+        <span class="sortable no">Not sortable</span>
+      </div>
+      <div class="type-chip">
+        <div class="name">ObjectId</div>
+        <div class="bits">96-bit · MongoDB</div>
+        <span class="sortable yes">Sortable ✅</span>
+      </div>
+      <div class="type-chip">
+        <div class="name">CUID</div>
+        <div class="bits">~128-bit · Web apps</div>
+        <span class="sortable yes">Sortable ✅</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing" class="section">
+    <div class="section-label" style="text-align:center">Pricing</div>
+    <h2 style="text-align:center">Start for free, scale when you need</h2>
+    <div class="pricing-card popular">
+      <div class="popular-badge">Most Popular</div>
+      <div class="price">$5</div>
+      <div class="interval">/ month</div>
+      <ul>
+        <li>Unlimited ID generation calls</li>
+        <li>All 8 ID formats (UUID v4/v7, ULID, NanoID, Snowflake, Short UUID, ObjectId, CUID)</li>
+        <li>Validation & analysis for every format</li>
+        <li>Bulk generation (up to 100 at once)</li>
+        <li>50 free calls/month to try</li>
+      </ul>
+      <a href="https://buy.stripe.com/your-link-here" class="btn-primary" style="width:100%">⬆ Upgrade to Pro</a>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-label">Open Source</div>
+    <h2>Built with Python stdlib — zero dependencies</h2>
+    <p style="color:var(--muted); max-width: 600px; margin-bottom:2rem;">
+      UUIDForge runs on pure Python 3 — no external packages required beyond the MCP spec.
+      MIT licensed, contribution friendly.
+    </p>
+    <a href="https://github.com/Rumblingb/uuidforge" class="btn-primary" target="_blank">Star on GitHub ⭐</a>
+  </section>
+
+  <footer>
+    <p>
+      <strong>UUIDForge</strong> — An <a href="https://agentpaylabs.com">AgentPay Labs</a> product<br>
+      Built with Python stdlib · MCP Protocol · MIT License
+    </p>
+  </footer>
+</body>
+</html>

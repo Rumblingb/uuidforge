@@ -1,0 +1,16 @@
+{
+  "name": "UUIDForge",
+  "description": "UUID v1/v4/v7, ULID, NanoID, Snowflake, Short UUID, ObjectId, and CUID generation — plus validation, analysis, and bulk generation. All via MCP.",
+  "categories": ["developer-tools", "utility", "crypto"],
+  "pricing": {
+    "free": "50 calls/mo",
+    "pro": "$5/mo unlimited"
+  },
+  "endpoint": {
+    "type": "stdio",
+    "command": "python",
+    "args": ["-m", "server"]
+  },
+  "repository": "https://github.com/Rumblingb/uuidforge",
+  "homepage": "https://rumblingb.github.io/uuidforge"
+}
